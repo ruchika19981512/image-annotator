@@ -38,8 +38,8 @@ export function checkCameraSupport(): CameraError | null {
   return null
 }
 
-function getErrorName(error: unknown): string {
-  if (typeof error === 'object' && error !== null && 'name' in error) {
+export function getErrorName(error: unknown): string {
+      if (typeof error === 'object' && error !== null && 'name' in error) {
     return String(error.name)
   }
   return ''
