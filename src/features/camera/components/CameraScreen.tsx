@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { Camera, ImageUp, Lock, SwitchCamera, Zap, ZapOff } from 'lucide-react'
 import type { CapturedPhoto } from '../../../types/photo'
 import { useCamera } from '../hooks/useCamera'
 import { useTorch } from '../hooks/useTorch'
 import { capturePhoto, photoFromFile } from '../lib/capturePhoto'
 import { CameraView } from './CameraView'
-
+import { Button } from '../../../components/Button'
+import { buttonClass } from '../../../components/buttonClass'
 
 type CameraScreenProps = {
   onCapture: (photo: CapturedPhoto) => void
@@ -57,102 +59,129 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
   }
 
   if (status === 'ready' && stream) {
+    const message = captureError ?? torch.error
+
     return (
-      <div className="relative h-dvh w-full bg-black">
-        <CameraView stream={stream} videoRef={videoRef} mirrored={facingMode === 'user'} />
+      <div className="flex h-full flex-col bg-black">
+        <div className="relative min-h-0 flex-1">
+          <CameraView stream={stream} videoRef={videoRef} mirrored={facingMode === 'user'} />
 
-        <button
-          type="button"
-          onClick={switchCamera}
-          className="absolute top-4 right-4 rounded-full bg-black/60 px-4 py-2 text-sm text-white"
-        >
-          Switch camera
-        </button>
+          {message && (
+            <p
+              role="alert"
+              className="absolute inset-x-4 top-4 rounded-xl bg-red-950/90 px-4 py-3 text-sm text-red-200"
+            >
+              {message}
+            </p>
+          )}
+        </div>
 
-        {(captureError || torch.error) && (
-          <p
-            role="alert"
-            className="absolute top-4 left-4 max-w-[60%] rounded-lg bg-red-600 px-3 py-2 text-sm text-white"
-          >
-            {captureError ?? torch.error}
+        <div className="flex flex-col items-center gap-4 px-4 pt-3 pb-6">
+          <p className="text-sm text-zinc-400">
+            {isCapturing ? 'Capturing…' : 'Point at what you want to mark, then tap the button'}
           </p>
-        )}
 
-        <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 items-center px-6 pb-8">
-          <div className="justify-self-start">
-            {torch.isSupported && (
-              <button
-                type="button"
-                onClick={() => void torch.toggle()}
-                disabled={torch.isBusy}
-                aria-pressed={torch.isOn}
-                className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50 ${torch.isOn ? 'bg-yellow-300 text-slate-900' : 'bg-black/60 text-white'
+          <div className="grid w-full max-w-sm grid-cols-3 items-center">
+            <div className="justify-self-start">
+              {torch.isSupported && (
+                <button
+                  type="button"
+                  onClick={() => void torch.toggle()}
+                  disabled={torch.isBusy}
+                  aria-pressed={torch.isOn}
+                  aria-label="Flash"
+                  className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-colors disabled:opacity-40 ${
+                    torch.isOn ? 'bg-amber-300 text-zinc-950' : 'bg-zinc-800 text-zinc-100 hover:bg-zinc-700'
                   }`}
-              >
-                {torch.isOn ? 'Flash on' : 'Flash off'}
-              </button>
-            )}
-          </div>
+                >
+                  {torch.isOn ? <Zap size={20} aria-hidden="true" /> : <ZapOff size={20} aria-hidden="true" />}
+                </button>
+              )}
+            </div>
 
-          <div className="flex flex-col items-center gap-2">
-            {isCapturing && <p className="text-sm text-white">Capturing…</p>}
             <button
               type="button"
               onClick={() => void handleCapture()}
               disabled={isCapturing}
               aria-label="Take photo"
-              className="h-18 w-18 rounded-full border-4 border-white bg-white/30 active:bg-white/60 disabled:opacity-50"
-            />
-          </div>
+              className="flex h-18 w-18 cursor-pointer items-center justify-center justify-self-center rounded-full border-4 border-white transition active:scale-95 disabled:opacity-50"
+            >
+              <span className="h-14 w-14 rounded-full bg-white" />
+            </button>
 
-          <div />
+            <button
+              type="button"
+              onClick={switchCamera}
+              aria-label="Switch camera"
+              className="flex h-12 w-12 cursor-pointer items-center justify-center justify-self-end rounded-full bg-zinc-800 text-zinc-100 transition-colors hover:bg-zinc-700"
+            >
+              <SwitchCamera size={20} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     )
   }
 
-  let buttonLabel = 'Start camera'
+  let buttonLabel = 'Open camera'
   if (status === 'starting') buttonLabel = 'Starting camera…'
   if (status === 'error') buttonLabel = 'Try again'
 
   return (
-    <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-slate-50 p-6 text-center">
-      <h1 className="text-2xl font-semibold text-slate-900">Image Annotator</h1>
+    <div className="flex h-full items-center justify-center overflow-y-auto p-6">
+      <div className="flex w-full max-w-sm flex-col items-center text-center">
+        <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-900 text-sky-400 ring-1 ring-zinc-800">
+          <Camera size={28} aria-hidden="true" />
+        </div>
 
-      {status === 'error' && error ? (
-        <p role="alert" className="max-w-sm text-red-700">
-          {error.message}
+        <h1 className="text-2xl font-semibold">Take a photo to annotate</h1>
+        <p className="mt-2 text-zinc-400">
+          Capture a photo, check its quality, then mark areas on it with labelled boxes.
         </p>
-      ) : (
-        <p className="max-w-sm text-slate-600">
-          We use your camera to take a photo you can annotate. Nothing is uploaded.
+
+        {status === 'error' && error && (
+          <p
+            role="alert"
+            className="mt-5 w-full rounded-xl border border-red-900 bg-red-950/60 px-4 py-3 text-left text-sm text-red-200"
+          >
+            {error.message}
+          </p>
+        )}
+
+        <div className="mt-6 flex w-full flex-col gap-3">
+          <Button
+            variant="primary"
+            className="h-12 w-full"
+            onClick={() => void start(facingMode)}
+            disabled={status === 'starting'}
+          >
+            <Camera size={18} aria-hidden="true" />
+            {buttonLabel}
+          </Button>
+
+          <label className={`${buttonClass('secondary')} h-12 w-full focus-within:outline-2 focus-within:outline-sky-400`}>
+            <ImageUp size={18} aria-hidden="true" />
+            Upload a photo
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(event) => void handleUpload(event)}
+              className="sr-only"
+            />
+          </label>
+        </div>
+
+        {uploadError && (
+          <p role="alert" className="mt-3 text-sm text-red-300">
+            {uploadError}
+          </p>
+        )}
+
+        <p className="mt-6 flex items-center gap-1.5 text-xs text-zinc-500">
+          <Lock size={12} aria-hidden="true" />
+          Everything stays on your device.
         </p>
-      )}
-
-      <button
-        type="button"
-        onClick={() => void start(facingMode)}
-        disabled={status === 'starting'}
-        className="rounded-lg bg-slate-900 px-5 py-3 font-medium text-white disabled:opacity-60"
-      >
-        {buttonLabel}
-      </button>
-
-      <label className="cursor-pointer text-sm font-medium text-slate-700 underline underline-offset-4 focus-within:outline-2 focus-within:outline-slate-900">
-        Or upload a photo
-        <input
-          type="file"
-          accept="image/*"
-          onChange={(event) => void handleUpload(event)}
-          className="sr-only"
-        />
-      </label>
-
-      {uploadError && (
-        <p role="alert" className="max-w-sm text-sm text-red-700">
-          {uploadError}
-        </p>
-      )}
+      </div>
     </div>
   )
 }

@@ -77,10 +77,11 @@ export function AnnotationStage({
               />
             )}
 
-            {annotations.map((annotation) => (
+            {annotations.map((annotation, index) => (
               <AnnotationBox
                 key={annotation.id}
                 annotation={annotation}
+                number={index + 1}
                 view={view}
                 isSelected={annotation.id === selectedId}
                 isEditable={mode === 'select'}
@@ -92,7 +93,7 @@ export function AnnotationStage({
             {draft && (
               <KonvaRect
                 {...normalizeRect(draft)}
-                stroke="#3b82f6"
+                stroke="#38bdf8"
                 strokeWidth={2}
                 dash={[6, 4]}
                 listening={false}

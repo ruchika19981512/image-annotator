@@ -1,18 +1,20 @@
-import type { CaptureSource, CapturedPhoto } from '../../../types/photo'
+import { CircleCheck, CircleX, TriangleAlert, type LucideIcon } from 'lucide-react'
+import type { CapturedPhoto, CaptureSource } from '../../../types/photo'
 import type { QualityLevel } from '../../../types/quality'
 import { useQualityReport } from '../hooks/useQualityReport'
 
-const LEVELS: Record<QualityLevel, { label: string; icon: string; className: string }> = {
-  good: { label: 'Good', icon: '✓', className: 'bg-green-100 text-green-800' },
-  fair: { label: 'Fair', icon: '!', className: 'bg-amber-100 text-amber-800' },
-  poor: { label: 'Poor', icon: '✕', className: 'bg-red-100 text-red-800' },
+const LEVELS: Record<QualityLevel, { text: string; icon: LucideIcon; className: string }> = {
+  good: { text: 'Good', icon: CircleCheck, className: 'bg-emerald-500/15 text-emerald-300' },
+  fair: { text: 'Fair', icon: TriangleAlert, className: 'bg-amber-500/15 text-amber-300' },
+  poor: { text: 'Poor', icon: CircleX, className: 'bg-red-500/15 text-red-300' },
 }
 
-const SUMMARY: Record<QualityLevel, string> = {
-  good: 'Good photo — ready to annotate.',
-  fair: 'Usable, but could be better.',
-  poor: 'Hard to annotate — retaking is recommended.',
+const SUMMARY: Record<QualityLevel, { title: string; text: string }> = {
+  good: { title: 'Good to go', text: 'This photo is clear enough to annotate.' },
+  fair: { title: 'Usable', text: 'You can annotate it, but a retake may give a better result.' },
+  poor: { title: 'Retake recommended', text: 'Small details will be hard to see and mark.' },
 }
+
 const SOURCE_LABELS: Record<CaptureSource, string> = {
   'image-capture': 'Full photo',
   canvas: 'Video frame',
@@ -27,58 +29,56 @@ export function QualityPanel({ photo }: QualityPanelProps) {
   const { report, isAnalyzing, failed } = useQualityReport(photo)
 
   if (isAnalyzing) {
-    return (
-      <p role="status" className="p-4 text-sm text-slate-600">
-        Checking photo quality…
-      </p>
-    )
+    return <p role="status" className="text-sm text-zinc-400">Checking photo quality…</p>
   }
 
   if (failed || !report) {
     return (
-      <p role="status" className="p-4 text-sm text-slate-600">
-        Couldn't check the quality of this photo. You can still use it or retake.
+      <p role="status" className="text-sm text-zinc-400">
+        Couldn't check the quality, but you can still use this photo.
       </p>
     )
   }
 
-  const method = SOURCE_LABELS[photo.source]
-  
+  const summary = SUMMARY[report.overall]
+
   return (
-    <section aria-label="Photo quality" className="space-y-3 p-4">
-      <div className="flex items-center gap-3">
+    <section aria-label="Photo quality">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">{summary.title}</h2>
+          <p className="mt-1 text-sm text-zinc-400">{summary.text}</p>
+        </div>
         <LevelBadge level={report.overall} />
-        <p className="text-sm font-medium text-slate-900">{SUMMARY[report.overall]}</p>
       </div>
 
-      <ul className="space-y-2">
+      <ul className="mt-4 divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-900">
         {report.checks.map((check) => (
-          <li key={check.name} className="text-sm">
+          <li key={check.name} className="px-4 py-3">
             <div className="flex items-center gap-3">
-              <span className="font-medium text-slate-700">{check.label}</span>
-              <span className="ml-auto text-slate-600">{check.detail}</span>
+              <span className="text-sm font-medium">{check.label}</span>
+              <span className="ml-auto text-right text-sm text-zinc-400">{check.detail}</span>
               <LevelBadge level={check.level} />
             </div>
-            {check.advice && <p className="mt-1 text-slate-600">{check.advice}</p>}
+            {check.advice && <p className="mt-1.5 text-sm text-amber-200/80">{check.advice}</p>}
           </li>
         ))}
       </ul>
 
-      <p className="text-xs text-slate-500">
-        File size {report.fileSize} · {method}
+      <p className="mt-3 text-xs text-zinc-500">
+        File size {report.fileSize} · {SOURCE_LABELS[photo.source]}
       </p>
     </section>
   )
 }
 
 function LevelBadge({ level }: { level: QualityLevel }) {
-  const style = LEVELS[level]
+  const { text, icon: Icon, className } = LEVELS[level]
+
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${style.className}`}
-    >
-      <span aria-hidden="true">{style.icon}</span>
-      {style.label}
+    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>
+      <Icon size={14} aria-hidden="true" />
+      {text}
     </span>
   )
 }

@@ -5,8 +5,12 @@ import type { KonvaEventObject } from 'konva/lib/Node'
 import type { Annotation, Rect } from '../../../types/annotation'
 import { toFraction, toScreen, type ImageView } from '../lib/coords'
 
+const ACCENT = '#38bdf8' // Tailwind sky-400, same as the selected list row
+const NORMAL = '#ffffff'
+
 type AnnotationBoxProps = {
   annotation: Annotation
+  number: number
   view: ImageView
   isSelected: boolean
   isEditable: boolean
@@ -16,6 +20,7 @@ type AnnotationBoxProps = {
 
 export function AnnotationBox({
   annotation,
+  number,
   view,
   isSelected,
   isEditable,
@@ -52,7 +57,8 @@ export function AnnotationBox({
     onChange(toFraction({ x: node.x(), y: node.y(), width, height }, view))
   }
 
-  const color = isSelected ? '#3b82f6' : '#facc15'
+  const color = isSelected ? ACCENT : NORMAL
+  const tagText = annotation.label ? `${number} · ${annotation.label}` : String(number)
   // Bigger handles on touch screens so a finger can grab them
   const handleSize = window.matchMedia('(pointer: coarse)').matches ? 24 : 10
 
@@ -66,7 +72,11 @@ export function AnnotationBox({
         height={rect.height}
         stroke={color}
         strokeWidth={2}
-        fill={isSelected ? 'rgba(59, 130, 246, 0.15)' : 'rgba(250, 204, 21, 0.1)'}
+        shadowColor="black"
+        shadowBlur={4}
+        shadowOpacity={0.6}
+        shadowForStrokeEnabled
+        fill={isSelected ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255, 255, 255, 0.06)'}
         draggable={isEditable}
         listening={isEditable}
         onPointerDown={onSelect}
@@ -78,12 +88,10 @@ export function AnnotationBox({
         })}
       />
 
-      {annotation.label && (
-        <Label x={rect.x} y={rect.y < 24 ? rect.y + 2 : rect.y - 24} listening={false}>
-          <Tag fill={color} cornerRadius={3} />
-          <Text text={annotation.label} padding={4} fontSize={13} fill="#0f172a" />
-        </Label>
-      )}
+      <Label x={rect.x} y={rect.y < 24 ? rect.y + 2 : rect.y - 24} listening={false}>
+        <Tag fill={color} cornerRadius={4} />
+        <Text text={tagText} padding={4} fontSize={13} fontStyle="bold" fill="#09090b" />
+      </Label>
 
       {showHandles && (
         <Transformer
@@ -92,6 +100,10 @@ export function AnnotationBox({
           keepRatio={false}
           ignoreStroke
           anchorSize={handleSize}
+          anchorCornerRadius={handleSize / 2}
+          anchorFill="#ffffff"
+          anchorStroke={ACCENT}
+          borderStroke={ACCENT}
           boundBoxFunc={(oldBox, newBox) => (newBox.width < 10 || newBox.height < 10 ? oldBox : newBox)}
         />
       )}
