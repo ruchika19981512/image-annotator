@@ -1,6 +1,6 @@
 import type { QualityCheck, QualityLevel, QualityReport } from '../../../types/quality'
 import type { PixelStats } from './pixelStats'
-import { BRIGHTNESS, RESOLUTION_MP, SHARPNESS } from './thresholds'
+import { BRIGHTNESS, RESOLUTION_MP } from './thresholds'
 
 type PhotoInfo = {
   width: number
@@ -14,7 +14,6 @@ export function rateQuality(photo: PhotoInfo, stats: PixelStats): QualityReport 
   const checks = [
     checkResolution(photo.width, photo.height),
     checkBrightness(stats.brightness),
-    checkSharpness(stats.sharpness),
   ]
 
   // One bad check is enough to make a photo hard to annotate, so the worst level wins
@@ -95,36 +94,6 @@ export function checkBrightness(value: number): QualityCheck {
     label: 'Brightness',
     level: 'good',
     detail: `Well lit (${reading})`,
-    advice: null,
-  }
-}
-
-export function checkSharpness(score: number): QualityCheck {
-  const reading = `${Math.round(score)}%`
-  
-  if (score < SHARPNESS.fair) {
-    return {
-      name: 'sharpness',
-      label: 'Sharpness',
-      level: 'poor',
-      detail: `Blurry (${reading})`,
-      advice: 'Looks blurry — hold the phone steady and retake.',
-    }
-  }
-  if (score < SHARPNESS.good) {
-    return {
-      name: 'sharpness',
-      label: 'Sharpness',
-      level: 'fair',
-      detail: `Slightly soft (${reading})`,
-      advice: 'Slightly soft — hold steadier or move a little further away.',
-    }
-  }
-  return {
-    name: 'sharpness',
-    label: 'Sharpness',
-    level: 'good',
-    detail: `Sharp (${reading})`,
     advice: null,
   }
 }

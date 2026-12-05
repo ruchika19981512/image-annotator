@@ -1,7 +1,7 @@
 export type QualityLevel = 'good' | 'fair' | 'poor'
 
 export type QualityCheck = {
-  name: 'resolution' | 'brightness' | 'sharpness'
+  name: 'resolution' | 'brightness'
   label: string
   level: QualityLevel
   detail: string

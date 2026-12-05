@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  checkBrightness,
-  checkResolution,
-  checkSharpness,
-  formatFileSize,
-  rateQuality,
-} from './rateQuality'
+import { checkBrightness, checkResolution, formatFileSize, rateQuality } from './rateQuality'
 
 describe('checkResolution', () => {
   it.each([
@@ -34,31 +28,21 @@ describe('checkBrightness', () => {
   })
 })
 
-describe('checkSharpness', () => {
-  it.each([
-    [30, 'poor'],
-    [50, 'fair'],
-    [80, 'good'],
-  ])('sharpness %i%% is %s', (score, level) => {
-    expect(checkSharpness(score).level).toBe(level)
-  })
-})
-
 describe('rateQuality', () => {
   it('uses the worst check as the overall verdict', () => {
     const report = rateQuality(
       { width: 4000, height: 3000, sizeBytes: 3_000_000 },
-      { brightness: 120, sharpness: 20 },
+      { brightness: 30 },
     )
 
     expect(report.overall).toBe('poor')
-    expect(report.checks).toHaveLength(3)
+    expect(report.checks).toHaveLength(2)
   })
 
   it('is good only when every check is good', () => {
     const report = rateQuality(
       { width: 4000, height: 3000, sizeBytes: 3_000_000 },
-      { brightness: 120, sharpness: 300 },
+      { brightness: 120 },
     )
 
     expect(report.overall).toBe('good')
