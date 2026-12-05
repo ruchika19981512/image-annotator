@@ -1,4 +1,5 @@
 import type { CapturedPhoto } from '../../../types/photo'
+import { QualityPanel } from '../../quality/components/QualityPanel'
 
 type ReviewScreenProps = {
   photo: CapturedPhoto
@@ -6,17 +7,15 @@ type ReviewScreenProps = {
 }
 
 export function ReviewScreen({ photo, onRetake }: ReviewScreenProps) {
-  const megapixels = ((photo.width * photo.height) / 1_000_000).toFixed(1)
-  const method = photo.source === 'image-capture' ? 'Full photo' : 'Video frame'
-
   return (
     <div className="flex h-dvh flex-col bg-black">
       <img src={photo.url} alt="Your captured photo" className="min-h-0 w-full flex-1 object-contain" />
 
-      <div className="flex items-center justify-between gap-4 bg-slate-900 p-4 text-white">
-        <p className="text-sm">
-          {photo.width} × {photo.height} px · {megapixels} MP · {method}
-        </p>
+      <div className="max-h-[45%] overflow-y-auto bg-white">
+        <QualityPanel photo={photo} />
+      </div>
+
+      <div className="flex justify-end gap-3 bg-slate-900 p-4">
         <button
           type="button"
           onClick={onRetake}
