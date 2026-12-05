@@ -1,4 +1,4 @@
-import type { CapturedPhoto } from '../../../types/photo'
+import type { CaptureSource, CapturedPhoto } from '../../../types/photo'
 import type { QualityLevel } from '../../../types/quality'
 import { useQualityReport } from '../hooks/useQualityReport'
 
@@ -12,6 +12,11 @@ const SUMMARY: Record<QualityLevel, string> = {
   good: 'Good photo — ready to annotate.',
   fair: 'Usable, but could be better.',
   poor: 'Hard to annotate — retaking is recommended.',
+}
+const SOURCE_LABELS: Record<CaptureSource, string> = {
+  'image-capture': 'Full photo',
+  canvas: 'Video frame',
+  upload: 'Uploaded photo',
 }
 
 type QualityPanelProps = {
@@ -37,8 +42,8 @@ export function QualityPanel({ photo }: QualityPanelProps) {
     )
   }
 
-  const method = photo.source === 'image-capture' ? 'Full photo' : 'Video frame'
-
+  const method = SOURCE_LABELS[photo.source]
+  
   return (
     <section aria-label="Photo quality" className="space-y-3 p-4">
       <div className="flex items-center gap-3">

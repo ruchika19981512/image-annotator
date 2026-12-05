@@ -19,6 +19,12 @@ export async function capturePhoto(
   return toCapturedPhoto(blob, 'canvas')
 }
 
+// Fallback when there's no camera or camera access is blocked
+export async function photoFromFile(file: File): Promise<CapturedPhoto> {
+  if (!file.type.startsWith('image/')) throw new Error('Not an image file')
+  return toCapturedPhoto(file, 'upload')
+}
+
 async function grabVideoFrame(video: HTMLVideoElement): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = video.videoWidth

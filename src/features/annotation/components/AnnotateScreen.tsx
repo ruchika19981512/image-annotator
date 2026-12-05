@@ -8,6 +8,8 @@ import {
 } from '../state/annotationReducer'
 import { AnnotationList } from './AnnotationList'
 import { AnnotationStage } from './AnnotationStage'
+import { buildExport, fileStamp } from '../lib/exportAnnotations'
+import { downloadFile } from '../lib/downloadFile'
 
 type AnnotateScreenProps = {
     photo: CapturedPhoto
@@ -43,6 +45,20 @@ export function AnnotateScreen({ photo, onRetake }: AnnotateScreenProps) {
         onRetake()
     }
 
+
+    function handleExport() {
+        const now = new Date()
+        const stamp = fileStamp(now)
+        const extension = photo.blob.type.split('/')[1]?.replace('jpeg', 'jpg') ?? 'jpg'
+        const imageName = `photo-${stamp}.${extension}`
+
+        const data = buildExport(photo, items, imageName, now)
+        const json = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+
+        downloadFile(photo.blob, imageName)
+        downloadFile(json, `annotations-${stamp}.json`)
+    }
+
     return (
         <div className="flex h-dvh flex-col bg-slate-900 md:flex-row">
             <div className="flex min-h-0 flex-1 flex-col">
@@ -72,6 +88,17 @@ export function AnnotateScreen({ photo, onRetake }: AnnotateScreenProps) {
             </div>
 
             <aside className="max-h-[40%] overflow-y-auto bg-white md:max-h-none md:w-80">
+                <div className="flex justify-end border-b border-slate-200 p-3">
+                    <button
+                        type="button"
+                        onClick={handleExport}
+                        disabled={items.length === 0}
+                        className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
+                    >
+                        Export
+                    </button>
+                </div>
+
                 <AnnotationList
                     annotations={items}
                     selectedId={selectedId}

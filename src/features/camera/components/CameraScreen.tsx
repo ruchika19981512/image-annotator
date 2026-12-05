@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import type { CapturedPhoto } from '../../../types/photo'
 import { useCamera } from '../hooks/useCamera'
 import { useTorch } from '../hooks/useTorch'
-import { capturePhoto } from '../lib/capturePhoto'
+import { capturePhoto, photoFromFile } from '../lib/capturePhoto'
 import { CameraView } from './CameraView'
+
 
 type CameraScreenProps = {
   onCapture: (photo: CapturedPhoto) => void
@@ -15,6 +16,7 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isCapturing, setIsCapturing] = useState(false)
   const [captureError, setCaptureError] = useState<string | null>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const track = stream?.getVideoTracks()[0] ?? null
   const torch = useTorch(track)
 
@@ -36,6 +38,21 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
       console.error('Photo capture failed', err)
       setCaptureError('Could not take the photo. Please try again.')
       setIsCapturing(false)
+    }
+  }
+
+  async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    // Clear the input so choosing the same file again still triggers a change
+    event.target.value = ''
+    if (!file) return
+
+    setUploadError(null)
+    try {
+      onCapture(await photoFromFile(file))
+    } catch (err) {
+      console.error('Photo upload failed', err)
+      setUploadError("Couldn't open that file. Please choose a JPG or PNG photo.")
     }
   }
 
@@ -69,9 +86,8 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
                 onClick={() => void torch.toggle()}
                 disabled={torch.isBusy}
                 aria-pressed={torch.isOn}
-                className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50 ${
-                  torch.isOn ? 'bg-yellow-300 text-slate-900' : 'bg-black/60 text-white'
-                }`}
+                className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50 ${torch.isOn ? 'bg-yellow-300 text-slate-900' : 'bg-black/60 text-white'
+                  }`}
               >
                 {torch.isOn ? 'Flash on' : 'Flash off'}
               </button>
@@ -121,6 +137,22 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
       >
         {buttonLabel}
       </button>
+
+      <label className="cursor-pointer text-sm font-medium text-slate-700 underline underline-offset-4 focus-within:outline-2 focus-within:outline-slate-900">
+        Or upload a photo
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(event) => void handleUpload(event)}
+          className="sr-only"
+        />
+      </label>
+
+      {uploadError && (
+        <p role="alert" className="max-w-sm text-sm text-red-700">
+          {uploadError}
+        </p>
+      )}
     </div>
   )
 }

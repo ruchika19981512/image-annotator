@@ -11,7 +11,7 @@ export function CaptureFlow() {
 
   function handleCapture(newPhoto: CapturedPhoto) {
     setPhoto(newPhoto)
-    setHasCaptured(true)
+    setHasCaptured(newPhoto.source !== 'upload')
   }
 
   function handleRetake() {

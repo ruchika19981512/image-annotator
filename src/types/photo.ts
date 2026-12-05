@@ -1,4 +1,4 @@
-export type CaptureSource = 'image-capture' | 'canvas'
+export type CaptureSource = 'image-capture' | 'canvas' | 'upload'
 
 export type CapturedPhoto = {
   blob: Blob
