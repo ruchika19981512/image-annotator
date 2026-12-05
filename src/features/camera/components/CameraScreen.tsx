@@ -1,10 +1,40 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CapturedPhoto } from '../../../types/photo'
 import { useCamera } from '../hooks/useCamera'
+import { capturePhoto } from '../lib/capturePhoto'
 import { CameraView } from './CameraView'
 
-export function CameraScreen() {
+type CameraScreenProps = {
+  onCapture: (photo: CapturedPhoto) => void
+  autoStart: boolean
+}
+
+export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
   const { stream, status, error, facingMode, start, switchCamera } = useCamera()
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [isCapturing, setIsCapturing] = useState(false)
+  const [captureError, setCaptureError] = useState<string | null>(null)
+
+  // Coming back from Retake: permission is already given, so start straight away
+  useEffect(() => {
+    if (autoStart) void start('environment')
+  }, [autoStart, start])
+
+  async function handleCapture() {
+    const video = videoRef.current
+    const track = stream?.getVideoTracks()[0]
+    if (!video || !track) return
+
+    setIsCapturing(true)
+    setCaptureError(null)
+    try {
+      const photo = await capturePhoto(track, video)
+      onCapture(photo)
+    } catch {
+      setCaptureError('Could not take the photo. Please try again.')
+      setIsCapturing(false)
+    }
+  }
 
   if (status === 'ready' && stream) {
     return (
@@ -18,6 +48,26 @@ export function CameraScreen() {
         >
           Switch camera
         </button>
+
+        {captureError && (
+          <p
+            role="alert"
+            className="absolute top-4 left-4 max-w-[60%] rounded-lg bg-red-600 px-3 py-2 text-sm text-white"
+          >
+            {captureError}
+          </p>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 pb-8">
+          {isCapturing && <p className="text-sm text-white">Capturing…</p>}
+          <button
+            type="button"
+            onClick={() => void handleCapture()}
+            disabled={isCapturing}
+            aria-label="Take photo"
+            className="h-18 w-18 rounded-full border-4 border-white bg-white/30 active:bg-white/60 disabled:opacity-50"
+          />
+        </div>
       </div>
     )
   }

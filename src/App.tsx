@@ -1,7 +1,7 @@
-import { CameraScreen } from './features/camera/components/CameraScreen'
+import { CaptureFlow } from './app/CaptureFlow'
 
 function App() {
-  return <CameraScreen />
+  return <CaptureFlow />
 }
 
 export default App

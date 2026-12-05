@@ -9,8 +9,9 @@ export async function capturePhoto(
     try {
       const blob = await new ImageCapture(track).takePhoto()
       return await toCapturedPhoto(blob, 'image-capture')
-    } catch {
+     } catch (err) {
       // Some cameras reject takePhoto even when the API exists; use the video frame instead
+      console.warn('takePhoto failed, using the video frame instead', err)
     }
   }
 
