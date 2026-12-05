@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CapturedPhoto } from '../../../types/photo'
 import { useCamera } from '../hooks/useCamera'
+import { useTorch } from '../hooks/useTorch'
 import { capturePhoto } from '../lib/capturePhoto'
 import { CameraView } from './CameraView'
-import { useTorch } from '../hooks/useTorch'
 
 type CameraScreenProps = {
   onCapture: (photo: CapturedPhoto) => void
@@ -25,7 +25,6 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
 
   async function handleCapture() {
     const video = videoRef.current
-    const track = stream?.getVideoTracks()[0]
     if (!video || !track) return
 
     setIsCapturing(true)
@@ -33,7 +32,8 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
     try {
       const photo = await capturePhoto(track, video)
       onCapture(photo)
-    } catch {
+    } catch (err) {
+      console.error('Photo capture failed', err)
       setCaptureError('Could not take the photo. Please try again.')
       setIsCapturing(false)
     }
@@ -52,7 +52,7 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
           Switch camera
         </button>
 
-               {(captureError || torch.error) && (
+        {(captureError || torch.error) && (
           <p
             role="alert"
             className="absolute top-4 left-4 max-w-[60%] rounded-lg bg-red-600 px-3 py-2 text-sm text-white"
@@ -61,29 +61,35 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
           </p>
         )}
 
-        {torch.isSupported && (
-          <button
-            type="button"
-            onClick={() => void torch.toggle()}
-            disabled={torch.isBusy}
-            aria-pressed={torch.isOn}
-            className={`absolute bottom-12 left-6 rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50 ${
-              torch.isOn ? 'bg-yellow-300 text-slate-900' : 'bg-black/60 text-white'
-            }`}
-          >
-            {torch.isOn ? 'Flash on' : 'Flash off'}
-          </button>
-        )}
-        
-        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 pb-8">
-          {isCapturing && <p className="text-sm text-white">Capturing…</p>}
-          <button
-            type="button"
-            onClick={() => void handleCapture()}
-            disabled={isCapturing}
-            aria-label="Take photo"
-            className="h-18 w-18 rounded-full border-4 border-white bg-white/30 active:bg-white/60 disabled:opacity-50"
-          />
+        <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 items-center px-6 pb-8">
+          <div className="justify-self-start">
+            {torch.isSupported && (
+              <button
+                type="button"
+                onClick={() => void torch.toggle()}
+                disabled={torch.isBusy}
+                aria-pressed={torch.isOn}
+                className={`rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50 ${
+                  torch.isOn ? 'bg-yellow-300 text-slate-900' : 'bg-black/60 text-white'
+                }`}
+              >
+                {torch.isOn ? 'Flash on' : 'Flash off'}
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-col items-center gap-2">
+            {isCapturing && <p className="text-sm text-white">Capturing…</p>}
+            <button
+              type="button"
+              onClick={() => void handleCapture()}
+              disabled={isCapturing}
+              aria-label="Take photo"
+              className="h-18 w-18 rounded-full border-4 border-white bg-white/30 active:bg-white/60 disabled:opacity-50"
+            />
+          </div>
+
+          <div />
         </div>
       </div>
     )
