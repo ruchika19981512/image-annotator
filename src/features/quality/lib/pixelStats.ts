@@ -6,29 +6,51 @@ export type PixelStats = {
 }
 
 // Draws a small copy of the photo and measures it; the full photo would be too slow on phones
+
 export async function measurePixels(blob: Blob): Promise<PixelStats> {
   const bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' })
-  const scale = Math.min(1, ANALYSIS_WIDTH / bitmap.width)
-  const width = Math.round(bitmap.width * scale)
-  const height = Math.round(bitmap.height * scale)
+  try {
+    // Brightness is about the whole photo, so a shrunk copy is enough
+    const scale = Math.min(1, ANALYSIS_WIDTH / bitmap.width)
+    const smallWidth = Math.round(bitmap.width * scale)
+    const smallHeight = Math.round(bitmap.height * scale)
+    const whole = readGray(bitmap, 0, 0, bitmap.width, bitmap.height, smallWidth, smallHeight)
 
+    // Shrinking hides blur, so judge sharpness on a full-size piece from the centre
+    const size = Math.min(ANALYSIS_WIDTH, bitmap.width, bitmap.height)
+    const left = Math.round((bitmap.width - size) / 2)
+    const top = Math.round((bitmap.height - size) / 2)
+    const centre = readGray(bitmap, left, top, size, size, size, size)
+
+    return {
+      brightness: average(whole),
+      sharpness: sharpnessPercent(centre, size, size),
+    }
+  } finally {
+    bitmap.close()
+  }
+}
+
+// Copies part of the photo (sx, sy, sw, sh) onto a canvas of the given size and returns its grey values
+function readGray(
+  bitmap: ImageBitmap,
+  sx: number,
+  sy: number,
+  sw: number,
+  sh: number,
+  width: number,
+  height: number,
+): Float32Array {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Canvas is not available')
 
-  context.drawImage(bitmap, 0, 0, width, height)
-  bitmap.close()
-
-  const { data } = context.getImageData(0, 0, width, height)
-  const gray = toGray(data)
-
-  return {
-    brightness: average(gray),
-    sharpness: sharpnessPercent(gray, width, height),
-  }
+  context.drawImage(bitmap, sx, sy, sw, sh, 0, 0, width, height)
+  return toGray(context.getImageData(0, 0, width, height).data)
 }
+
 
 // One brightness value (0–255) per pixel, weighted the way eyes see colour
 export function toGray(data: Uint8ClampedArray): Float32Array {
