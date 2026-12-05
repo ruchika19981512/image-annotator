@@ -74,14 +74,20 @@ export function average(values: Float32Array): number {
 // A sharp photo loses a lot; an already blurry one barely changes.
 // Returns 0 (very blurry) to 100 (very sharp), so busy and plain scenes are judged the same way.
 export function sharpnessPercent(gray: Float32Array, width: number, height: number): number {
-  const across = detailLost(gray, width, height, 1)
-  const down = detailLost(gray, width, height, width)
+  const scores = [
+    detailLost(gray, width, height, 1),
+    detailLost(gray, width, height, width),
+  ].filter((score): score is number => score !== null)
+
+  // No edges in any direction: nothing to judge
+  if (scores.length === 0) return 0
+
   // Motion blur usually smears one way, so the blurrier direction decides
-  return Math.round(Math.min(across, down) * 100)
+  return Math.round(Math.min(...scores) * 100)
 }
 
 // step 1 compares left/right neighbours, step = width compares up/down neighbours
-function detailLost(gray: Float32Array, width: number, height: number, step: number): number {
+function detailLost(gray: Float32Array, width: number, height: number, step: number): number | null {
   const radius = 4
   let original = 0
   let lost = 0
@@ -97,8 +103,8 @@ function detailLost(gray: Float32Array, width: number, height: number, step: num
       lost += Math.max(0, diff - blurredDiff)
     }
   }
-
-  return original === 0 ? 0 : lost / original
+ // No edges in this direction means it tells us nothing about blur
+  return original === 0 ? null : lost / original
 }
 
 // Average of the pixel and its neighbours in one direction: a simple blur
