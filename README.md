@@ -5,6 +5,12 @@ Take a photo with your device camera, check if it's good enough, and mark areas 
 **Live demo:** https://image-annotator-one.vercel.app
 Works best on a phone (back camera and flash). On a laptop it uses the webcam, and you can also upload a photo.
 
+| Start | Review | Annotate |
+| --- | --- | --- |
+| <img src="docs/screenshots/start.png" width="220" alt="Start screen"> | <img src="docs/screenshots/review.png" width="220" alt="Quality review"> | <img src="docs/screenshots/annotate-phone.png" width="220" alt="Annotating on a phone"> |
+
+<img src="docs/screenshots/annotate-laptop.png" alt="Annotating on a laptop">
+
 ## What it does
 
 1. **Camera** – live preview with the back camera by default, switch between cameras, flash toggle on phones that support it.
@@ -14,6 +20,8 @@ Works best on a phone (back camera and flash). On a laptop it uses the webcam, a
 5. **Export** – downloads the photo and a JSON file with every box (as fractions and as pixels on the original photo).
 
 If there's no camera, or access is blocked, you can upload a photo instead and use the same review and annotate steps.
+
+A step indicator (Capture · Review · Annotate) and a short hint on each screen tell you where you are and what to do next.
 
 ## Running it locally
 
@@ -37,6 +45,7 @@ The camera only works on `https` or `localhost`. To test on a phone, use the dep
 | Vite | Fast dev server and build, standard for new React apps |
 | react-konva | Drag, resize handles and touch support for the boxes, instead of building them by hand |
 | Tailwind CSS v4 | Quick responsive layout with breakpoints in the markup |
+| lucide-react | Consistent icons; only the icons used end up in the bundle |
 | Vitest + jsdom | Fast unit tests that reuse the Vite config |
 | Vercel | Free HTTPS hosting, needed for camera access on phones |
 
@@ -46,8 +55,9 @@ No global state library – each screen's state is small. Annotations use `useRe
 
 ```
 src/
-  app/CaptureFlow.tsx        decides which screen to show (camera → review → annotate)
-  types/                     shared types: camera, photo, quality, annotation
+  app/CaptureFlow.tsx        decides which screen to show (camera → review → annotate) and the current step
+  components/                shared UI: Button, StepIndicator
+  types/                     shared types: camera, photo, quality, annotation, flow
   features/
     camera/                  useCamera, useTorch, capture, error mapping, camera + review screens
     quality/                 brightness measurement, rating rules, quality panel
@@ -63,6 +73,8 @@ Each feature keeps React hooks in `hooks/`, plain logic in `lib/` (easy to test)
 - **State follows the device, not the click.** The flash button only shows "on" after the camera confirms it, and mirroring uses the camera's reported facing mode instead of the one I asked for.
 - **Camera starts on a button press**, after a short explanation, so the permission prompt isn't a surprise.
 - **Nothing leaves the device.** There's no backend; export is a download. The brief didn't say where data should go, so I kept it client-side and made the export format easy to send to an API later.
+- **One dark theme, one accent colour.** Greys for everything, white for the single main action on each screen, sky blue for selection. Green/amber/red only appear in quality badges, so colour always means something. Shared `Button` and `StepIndicator` components keep every screen consistent.
+- **Same layout pattern on every screen.** On a phone the photo is on top and the panel below; on a laptop the photo is on the left and the panel on the right. The main buttons stay pinned at the bottom of the panel, so they're always in reach.
 
 More detail in [docs/technical-notes.md](docs/technical-notes.md).
 
@@ -76,16 +88,16 @@ Unit tests cover the logic that's easy to get wrong:
 - the annotation reducer (add, move, resize, rename, delete, selection rules, immutability)
 - the export format
 
-Camera hardware and touch can't be unit tested, so I tested those by hand:
+Camera hardware, touch and layout can't be unit tested, so I tested those by hand:
 
 | Device | Browser | Checked |
 | --- | --- | --- |
 | Windows laptop | Chrome | Webcam, permission blocked, upload, annotate, export, narrow/wide resize |
-| Samsung Galaxy S24 | Chrome | Back/front camera, flash, 12.5 MP capture, touch drawing and handles, export |
+| Samsung Galaxy S24 | Chrome | Back/front camera, flash, 12.5 MP capture, touch drawing and handles, phone layout, export |
 
 ## Known limitations
 
-- **Blur detection was tried and removed.** A Laplacian-variance score depended on scene content (a busy bedsheet scored 3432, while a motion-blurred photo scored higher than a sharp one). A re-blur ratio was fooled by phone sensor noise and sharpening (a heavily smeared photo scored 87%, a sharp one 82%). I'd rather not show a verdict that can't be trusted, so the panel only shows resolution, brightness and file size.
+- **Blur detection was tried and removed.** A Laplacian-variance score depended on scene content (a busy bedsheet scored 3432, while a motion-blurred photo scored higher than a sharp one). A re-blur ratio was fooled by phone sensor noise and sharpening (a heavily smeared photo scored 87%, a sharp one 82%). I'd rather not show a verdict that can't be trusted, so the panel only shows resolution, brightness and file size. This means a blurry photo can still be rated "Good to go".
 - **Flash** works where the browser exposes it (Chrome on Android). Laptops and most front cameras don't have one, so the button is hidden there.
 - **Full-resolution capture** depends on `ImageCapture`, which isn't in every browser. Others fall back to the video frame, which is usually lower resolution. The review screen shows which method was used.
 - **Mirroring:** if a camera doesn't report which way it faces, I assume it faces the user (true for laptop webcams). Only the preview is mirrored, never the saved photo.
