@@ -7,6 +7,7 @@ import { useElementSize } from '../hooks/useElementSize'
 import { useImageElement } from '../hooks/useImageElement'
 import { fitImage, normalizeRect, toFraction } from '../lib/coords'
 import { AnnotationBox } from './AnnotationBox'
+const PADDING = 16
 
 type AnnotationStageProps = {
   photo: CapturedPhoto
@@ -31,7 +32,11 @@ export function AnnotationStage({
   const image = useImageElement(photo.url)
   const [draft, setDraft] = useState<Rect | null>(null)
 
-  const view = width > 0 && height > 0 ? fitImage(width, height, photo.width, photo.height) : null
+  const fitted =
+    width > 0 && height > 0
+      ? fitImage(width - PADDING * 2, height - PADDING * 2, photo.width, photo.height)
+      : null
+  const view = fitted && { ...fitted, offsetX: fitted.offsetX + PADDING, offsetY: fitted.offsetY + PADDING }
 
   function handlePointerDown(event: KonvaEventObject<PointerEvent>) {
     const target = event.target

@@ -68,13 +68,11 @@ export function AnnotateScreen({ photo, onRetake }: AnnotateScreenProps) {
   return (
     <div className="flex h-full flex-col md:flex-row">
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
-          <div role="group" aria-label="Tool" className="flex rounded-xl bg-zinc-900 p-1 ring-1 ring-zinc-800">
-            <ModeButton label="Draw" icon={SquareDashed} isActive={mode === 'draw'} onClick={() => setMode('draw')} />
-            <ModeButton label="Select" icon={MousePointer2} isActive={mode === 'select'} onClick={() => setMode('select')} />
-          </div>
-          <p className="text-sm text-zinc-400">{HINTS[mode]}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">          <div role="group" aria-label="Tool" className="flex rounded-xl bg-zinc-900 p-1 ring-1 ring-zinc-800">
+          <ModeButton label="Draw" icon={SquareDashed} isActive={mode === 'draw'} onClick={() => setMode('draw')} />
+          <ModeButton label="Select" icon={MousePointer2} isActive={mode === 'select'} onClick={() => setMode('select')} />
         </div>
+          <p className="text-xs text-zinc-400 sm:text-sm">{HINTS[mode]}</p>        </div>
 
         <div className="min-h-0 flex-1 bg-black">
           <AnnotationStage
@@ -89,7 +87,7 @@ export function AnnotateScreen({ photo, onRetake }: AnnotateScreenProps) {
         </div>
       </div>
 
-      <aside className="flex max-h-[45%] flex-col border-t border-zinc-800 md:max-h-none md:w-96 md:border-t-0 md:border-l">
+      <aside className="flex max-h-[40%] flex-col border-t border-zinc-800 md:max-h-none md:w-96 md:border-t-0 md:border-l">
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <AnnotationList
             annotations={items}
@@ -128,9 +126,8 @@ function ModeButton({ label, icon: Icon, isActive, onClick }: ModeButtonProps) {
       type="button"
       onClick={onClick}
       aria-pressed={isActive}
-      className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-        isActive ? 'bg-sky-400 text-sky-950' : 'text-zinc-400 hover:text-white'
-      }`}
+      className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${isActive ? 'bg-sky-400 text-sky-950' : 'text-zinc-400 hover:text-white'
+        }`}
     >
       <Icon size={16} aria-hidden="true" />
       {label}

@@ -56,15 +56,16 @@ export function QualityPanel({ photo }: QualityPanelProps) {
         {report.checks.map((check) => (
           <li key={check.name} className="px-4 py-3">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-medium">{check.label}</span>
-              <span className="ml-auto text-right text-sm text-zinc-400">{check.detail}</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium">{check.label}</p>
+                <p className="text-sm text-zinc-400">{check.detail}</p>
+              </div>
               <LevelBadge level={check.level} />
             </div>
             {check.advice && <p className="mt-1.5 text-sm text-amber-200/80">{check.advice}</p>}
           </li>
         ))}
       </ul>
-
       <p className="mt-3 text-xs text-zinc-500">
         File size {report.fileSize} · {SOURCE_LABELS[photo.source]}
       </p>
