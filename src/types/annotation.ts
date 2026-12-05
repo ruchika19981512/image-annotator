@@ -15,3 +15,6 @@ export type Rect = {
   width: number
   height: number
 }
+
+
+export type AnnotationMode = 'draw' | 'select'
