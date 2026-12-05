@@ -26,7 +26,7 @@ export async function measurePixels(blob: Blob): Promise<PixelStats> {
 
   return {
     brightness: average(gray),
-    sharpness: laplacianVariance(gray, width, height),
+    sharpness: sharpnessPercent(gray, width, height),
   }
 }
 
@@ -48,16 +48,40 @@ export function average(values: Float32Array): number {
 }
 
 // How strong the edges are: compare each pixel with its 4 neighbours, then measure the spread
-export function laplacianVariance(gray: Float32Array, width: number, height: number): number {
-  const edges: number[] = []
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
+// Re-blur test: blur the photo a little more and see how much edge detail disappears.
+// A sharp photo loses a lot; an already blurry one barely changes.
+// Returns 0 (very blurry) to 100 (very sharp), so busy and plain scenes are judged the same way.
+export function sharpnessPercent(gray: Float32Array, width: number, height: number): number {
+  const across = detailLost(gray, width, height, 1)
+  const down = detailLost(gray, width, height, width)
+  // Motion blur usually smears one way, so the blurrier direction decides
+  return Math.round(Math.min(across, down) * 100)
+}
+
+// step 1 compares left/right neighbours, step = width compares up/down neighbours
+function detailLost(gray: Float32Array, width: number, height: number, step: number): number {
+  const radius = 4
+  let original = 0
+  let lost = 0
+
+  for (let y = radius + 1; y < height - radius; y++) {
+    for (let x = radius + 1; x < width - radius; x++) {
       const i = y * width + x
-      edges.push(gray[i - width] + gray[i + width] + gray[i - 1] + gray[i + 1] - 4 * gray[i])
+      const diff = Math.abs(gray[i] - gray[i - step])
+      const blurredDiff = Math.abs(
+        boxMean(gray, i, step, radius) - boxMean(gray, i - step, step, radius),
+      )
+      original += diff
+      lost += Math.max(0, diff - blurredDiff)
     }
   }
-  if (edges.length === 0) return 0
 
-  const mean = edges.reduce((sum, value) => sum + value, 0) / edges.length
-  return edges.reduce((sum, value) => sum + (value - mean) ** 2, 0) / edges.length
+  return original === 0 ? 0 : lost / original
+}
+
+// Average of the pixel and its neighbours in one direction: a simple blur
+function boxMean(gray: Float32Array, center: number, step: number, radius: number): number {
+  let sum = 0
+  for (let k = -radius; k <= radius; k++) sum += gray[center + k * step]
+  return sum / (radius * 2 + 1)
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { average, laplacianVariance, toGray } from './pixelStats'
+import { average, sharpnessPercent, toGray } from './pixelStats'
 
 // A square image where every row is the same, so the values only change left to right
 function makeImage(row: number[]): Float32Array {
@@ -39,14 +39,17 @@ describe('average', () => {
   })
 })
 
-describe('laplacianVariance', () => {
-  it('gives 0 for a flat image with no edges', () => {
-    expect(laplacianVariance(makeImage([100, 100, 100, 100, 100]), 5, 5)).toBe(0)
+describe('sharpnessPercent', () => {
+  it('gives 0 for a flat image with no detail', () => {
+    expect(sharpnessPercent(makeImage(Array(20).fill(100)), 20, 20)).toBe(0)
   })
 
   it('scores a sharp edge higher than a soft one', () => {
-    const sharp = laplacianVariance(makeImage([10, 10, 10, 200, 200]), 5, 5)
-    const soft = laplacianVariance(makeImage([10, 57, 105, 152, 200]), 5, 5)
+    const sharpRow = [...Array(10).fill(10), ...Array(10).fill(200)]
+    const softRow = Array.from({ length: 20 }, (_, x) => 10 + x * 10)
+
+    const sharp = sharpnessPercent(makeImage(sharpRow), 20, 20)
+    const soft = sharpnessPercent(makeImage(softRow), 20, 20)
 
     expect(sharp).toBeGreaterThan(soft)
   })

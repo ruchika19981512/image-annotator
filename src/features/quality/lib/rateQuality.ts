@@ -100,8 +100,8 @@ export function checkBrightness(value: number): QualityCheck {
 }
 
 export function checkSharpness(score: number): QualityCheck {
-  const reading = `score ${Math.round(score)}`
-
+  const reading = `${Math.round(score)}%`
+  
   if (score < SHARPNESS.fair) {
     return {
       name: 'sharpness',

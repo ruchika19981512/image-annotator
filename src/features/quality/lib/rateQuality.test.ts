@@ -37,9 +37,9 @@ describe('checkBrightness', () => {
 describe('checkSharpness', () => {
   it.each([
     [30, 'poor'],
-    [90, 'fair'],
-    [300, 'good'],
-  ])('score %i is %s', (score, level) => {
+    [50, 'fair'],
+    [80, 'good'],
+  ])('sharpness %i%% is %s', (score, level) => {
     expect(checkSharpness(score).level).toBe(level)
   })
 })

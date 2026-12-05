@@ -6,7 +6,6 @@ export const BRIGHTNESS = { tooDark: 50, dim: 80, bright: 190, tooBright: 215 }
 
 // Blur score (Laplacian variance): higher means more sharp edges.
 // Starting values, tuned on our own test photos
-export const SHARPNESS = { fair: 60, good: 120 }
-
+export const SHARPNESS = { fair: 45, good: 60 }
 // Width of the small copy we analyse: fast on phones, accurate enough for these checks
 export const ANALYSIS_WIDTH = 512
