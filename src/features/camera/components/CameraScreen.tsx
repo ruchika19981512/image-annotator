@@ -3,6 +3,7 @@ import type { CapturedPhoto } from '../../../types/photo'
 import { useCamera } from '../hooks/useCamera'
 import { capturePhoto } from '../lib/capturePhoto'
 import { CameraView } from './CameraView'
+import { useTorch } from '../hooks/useTorch'
 
 type CameraScreenProps = {
   onCapture: (photo: CapturedPhoto) => void
@@ -14,6 +15,8 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isCapturing, setIsCapturing] = useState(false)
   const [captureError, setCaptureError] = useState<string | null>(null)
+  const track = stream?.getVideoTracks()[0] ?? null
+  const torch = useTorch(track)
 
   // Coming back from Retake: permission is already given, so start straight away
   useEffect(() => {
@@ -49,15 +52,29 @@ export function CameraScreen({ onCapture, autoStart }: CameraScreenProps) {
           Switch camera
         </button>
 
-        {captureError && (
+               {(captureError || torch.error) && (
           <p
             role="alert"
             className="absolute top-4 left-4 max-w-[60%] rounded-lg bg-red-600 px-3 py-2 text-sm text-white"
           >
-            {captureError}
+            {captureError ?? torch.error}
           </p>
         )}
 
+        {torch.isSupported && (
+          <button
+            type="button"
+            onClick={() => void torch.toggle()}
+            disabled={torch.isBusy}
+            aria-pressed={torch.isOn}
+            className={`absolute bottom-12 left-6 rounded-full px-4 py-2 text-sm font-medium disabled:opacity-50 ${
+              torch.isOn ? 'bg-yellow-300 text-slate-900' : 'bg-black/60 text-white'
+            }`}
+          >
+            {torch.isOn ? 'Flash on' : 'Flash off'}
+          </button>
+        )}
+        
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 pb-8">
           {isCapturing && <p className="text-sm text-white">Capturing…</p>}
           <button
