@@ -3,6 +3,8 @@
 Take a photo with your device camera, check if it's good enough, and mark areas on it with labelled boxes. Built with React and TypeScript for the Software Engineer 2 (Frontend) take-home assignment.
 
 **Live demo:** https://image-annotator-one.vercel.app
+**Demo video:** VIDEO_LINK_HERE
+
 Works best on a phone (back camera and flash). On a laptop it uses the webcam, and you can also upload a photo.
 
 | Start | Review | Annotate |
@@ -16,12 +18,14 @@ Works best on a phone (back camera and flash). On a laptop it uses the webcam, a
 1. **Camera** – live preview with the back camera by default, switch between cameras, flash toggle on phones that support it.
 2. **Capture and review** – takes the highest resolution the device allows, shows the real size, retake or use the photo.
 3. **Quality check** – resolution, brightness and file size, with a Good / Fair / Poor verdict and advice on how to fix it.
-4. **Annotate** – draw, select, move, resize, label and delete boxes. Boxes stay on the same spot of the photo at any screen size.
+4. **Annotate** – draw, select, move, resize, label and delete boxes, with undo and redo. Boxes stay on the same spot of the photo at any screen size.
 5. **Export** – downloads the photo and a JSON file with every box (as fractions and as pixels on the original photo).
 
 If there's no camera, or access is blocked, you can upload a photo instead and use the same review and annotate steps.
 
 A step indicator (Capture · Review · Annotate) and a short hint on each screen tell you where you are and what to do next.
+
+**Keyboard shortcuts (laptop):** `Ctrl+Z` undo, `Ctrl+Shift+Z` or `Ctrl+Y` redo, `Delete` removes the selected box, `Esc` deselects.
 
 ## Running it locally
 
@@ -61,10 +65,10 @@ src/
   features/
     camera/                  useCamera, useTorch, capture, error mapping, camera + review screens
     quality/                 brightness measurement, rating rules, quality panel
-    annotation/              coordinate maths, reducer, Konva stage, list, annotate screen, export
+    annotation/              coordinate maths, reducer + undo history, Konva stage, list, annotate screen, export
 ```
 
-Each feature keeps React hooks in `hooks/`, plain logic in `lib/` (easy to test) and UI in `components/`.
+Each feature keeps React hooks in `hooks/`, plain logic in `lib/` or `state/` (easy to test) and UI in `components/`.
 
 ## Key decisions
 
@@ -72,6 +76,7 @@ Each feature keeps React hooks in `hooks/`, plain logic in `lib/` (easy to test)
 - **`takePhoto()` first, canvas frame as fallback.** On the S24 this gives a 12.5 MP photo instead of the video frame size.
 - **State follows the device, not the click.** The flash button only shows "on" after the camera confirms it, and mirroring uses the camera's reported facing mode instead of the one I asked for.
 - **Camera starts on a button press**, after a short explanation, so the permission prompt isn't a surprise.
+- **Undo/redo wraps the existing reducer.** Every change already went through one pure reducer, so history is a small second reducer that keeps earlier states. Selecting a box isn't an undo step, and typing a label counts as one step, not one per letter.
 - **Nothing leaves the device.** There's no backend; export is a download. The brief didn't say where data should go, so I kept it client-side and made the export format easy to send to an API later.
 - **One dark theme, one accent colour.** Greys for everything, white for the single main action on each screen, sky blue for selection. Green/amber/red only appear in quality badges, so colour always means something. Shared `Button` and `StepIndicator` components keep every screen consistent.
 - **Same layout pattern on every screen.** On a phone the photo is on top and the panel below; on a laptop the photo is on the left and the panel on the right. The main buttons stay pinned at the bottom of the panel, so they're always in reach.
@@ -86,13 +91,14 @@ Unit tests cover the logic that's easy to get wrong:
 - brightness measurement and quality rating (including boundary values)
 - fraction ↔ screen conversion, including the letterbox offset and clamping
 - the annotation reducer (add, move, resize, rename, delete, selection rules, immutability)
+- undo/redo history (redo cleared by a new edit, selection not recorded, label typing grouped)
 - the export format
 
 Camera hardware, touch and layout can't be unit tested, so I tested those by hand:
 
 | Device | Browser | Checked |
 | --- | --- | --- |
-| Windows laptop | Chrome | Webcam, permission blocked, upload, annotate, export, narrow/wide resize |
+| Windows laptop | Chrome | Webcam, permission blocked, upload, annotate, undo/redo, keyboard shortcuts, export, narrow/wide resize |
 | Samsung Galaxy S24 | Chrome | Back/front camera, flash, 12.5 MP capture, touch drawing and handles, phone layout, export |
 
 ## Known limitations
@@ -107,7 +113,8 @@ Camera hardware, touch and layout can't be unit tested, so I tested those by han
 ## What I'd do next
 
 - Save annotations in the browser so a refresh doesn't lose work
-- Undo / redo (easy to add since all changes go through one reducer)
+- Zoom and pan on the photo, for marking small details
 - React to the camera stopping on its own (unplugged, permission revoked mid-use)
 - A better blur detector, e.g. multi-scale or a small ML model
+- Export in ML formats (COCO / YOLO) so the boxes can be used as training data
 - Tests for the hooks with a mocked `getUserMedia`, and an end-to-end test with Playwright's fake camera
