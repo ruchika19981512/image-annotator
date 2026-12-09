@@ -3,15 +3,15 @@
 Take a photo with your device camera, check if it's good enough, and mark areas on it with labelled boxes. Built with React and TypeScript for the Software Engineer 2 (Frontend) take-home assignment.
 
 **Live demo:** https://image-annotator-one.vercel.app
-**Demo video:** VIDEO_LINK_HERE
+**Demo video:** [Watch on Google Drive](https://drive.google.com/file/d/1RWGqwths5GBG-7OqogtGgKiiUBtOc0CX/view?usp=sharing)
 
 Works best on a phone (back camera and flash). On a laptop it uses the webcam, and you can also upload a photo.
 
 | Start | Review | Annotate |
 | --- | --- | --- |
-| <img src="docs/screenshots/start.png" width="220" alt="Start screen"> | <img src="docs/screenshots/review.png" width="220" alt="Quality review"> | <img src="docs/screenshots/annotate-phone.png" width="220" alt="Annotating on a phone"> |
+| <img src="docs/screenshots/start_phone.jpg" width="220" alt="Start screen"> | <img src="docs/screenshots/review_phone.jpg" width="220" alt="Quality review"> | <img src="docs/screenshots/annotate_mobile.jpg" width="220" alt="Annotating on a phone"> |
 
-<img src="docs/screenshots/annotate-laptop.png" alt="Annotating on a laptop">
+<img src="docs/screenshots/windows_annotate.png" alt="Annotating on a laptop">
 
 ## What it does
 
